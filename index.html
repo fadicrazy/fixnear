@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixNear — Android App • Find. Book. Fix.</title>
+  <meta
+    name="description"
+    content="FixNear helps drivers across Islamabad & Rawalpindi find nearby verified car mechanics, compare ratings, book repair slots, and handle roadside emergencies."
+  />
+  <meta name="theme-color" content="#0F172A" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0f172a;
+      --surface: rgba(30, 41, 59, 0.54);
+      --surface-strong: rgba(15, 23, 42, 0.85);
+      --surface-hover: rgba(39, 53, 73, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(255, 107, 44, 0.44);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --primary: #ff6b2c;
+      --primary-light: #ff9f43;
+      --secondary: #14b8a6;
+      --info: #3b82f6;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --max-width: 1120px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 107, 44, 0.18), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 88% 18%, rgba(20, 184, 166, 0.13), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 70%, rgba(59, 130, 246, 0.08), transparent 60%),
+        linear-gradient(180deg, #070b14 0%, #0b1120 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 25%, black 20%, transparent 78%);
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Top Nav */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 14px 0;
+      background: rgba(7, 11, 20, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 1.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(255, 107, 44, 0.32);
+    }
+
+    .brand-mark svg {
+      width: 20px;
+      height: 20px;
+      color: #ffffff;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      display: none;
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: rgba(255, 107, 44, 0.14);
+      border: 1px solid rgba(255, 107, 44, 0.35);
+      color: var(--primary-light) !important;
+      font-weight: 600 !important;
+    }
+
+    .nav-cta:hover {
+      background: rgba(255, 107, 44, 0.22);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 44px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 107, 44, 0.12);
+      border: 1px solid rgba(255, 107, 44, 0.3);
+      color: var(--primary-light);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: 20px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--secondary);
+      box-shadow: 0 0 10px var(--secondary);
+    }
+
+    h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(2.5rem, 6.2vw, 4.1rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-weight: 600;
+      color: var(--primary-light);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero-tagline {
+      max-width: 580px;
+      margin: 0 auto 28px;
+      font-size: clamp(1rem, 2.2vw, 1.14rem);
+      color: var(--text-muted);
+    }
+
+    .cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 15px 30px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.03rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 14px 32px -6px rgba(255, 107, 44, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 20px 38px -6px rgba(255, 107, 44, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      filter: brightness(1.05);
+    }
+
+    .download-btn:active {
+      transform: translateY(0);
+    }
+
+    .download-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 22px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+      background: var(--surface-hover);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .meta-note {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .meta-sep {
+      color: var(--text-subtle);
+    }
+
+    .download-toast {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      min-height: 20px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .download-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Phone Mockup Preview */
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 330px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow:
+        0 30px 70px -18px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+
+    .phone-screen {
+      background: #0b1222;
+      border-radius: 24px;
+      padding: 16px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .phone-notch {
+      width: 72px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 auto 14px;
+    }
+
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .mock-greet {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .mock-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .mock-gps {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .mock-gps-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .mock-sos {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 22px -8px rgba(239, 68, 68, 0.5);
+    }
+
+    .mock-sos-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mock-sos-desc {
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .mock-chips {
+      display: flex;
+      gap: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .mock-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .mock-chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .mock-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 9px;
+    }
+
+    .mock-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .mock-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .mock-garage-name {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mock-open {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+
+    .mock-garage-meta {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mock-dist {
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      margin: 12px 0 24px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-value {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value span {
+      color: var(--primary-light);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 48px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 36px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+    }
+
+    /* Grids & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .glass-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.55);
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: rgba(255, 107, 44, 0.14);
+      border: 1px solid rgba(255, 107, 44, 0.24);
+      color: var(--primary-light);
+    }
+
+    .icon-box.teal {
+      background: rgba(20, 184, 166, 0.14);
+      border-color: rgba(20, 184, 166, 0.26);
+      color: var(--secondary);
+    }
+
+    .icon-box.blue {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: #60a5fa;
+    }
+
+    .icon-box svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .card-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    /* Services & Coverage Pills */
+    .pills-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      backdrop-filter: blur(14px);
+    }
+
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .pill-dot.teal {
+      background: var(--secondary);
+    }
+
+    /* Install Steps */
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary-light);
+      margin-bottom: 16px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: var(--border-strong);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--text);
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--primary-light);
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.62;
+    }
+
+    /* Bottom CTA Banner */
+    .cta-banner {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(255, 107, 44, 0.22), transparent 55%),
+        radial-gradient(circle at 10% 80%, rgba(20, 184, 166, 0.16), transparent 55%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px 24px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+    }
+
+    .cta-banner h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .cta-banner p {
+      max-width: 560px;
+      margin: 0 auto 24px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    .footer-note {
+      margin-top: 5px;
+      color: var(--text-subtle);
+      font-size: 0.8rem;
+    }
+
+    @media (min-width: 768px) {
+      .nav-cta {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 64px 0 56px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+      }
+
+      .hero-copy {
+        text-align: left;
+      }
+
+      .hero-tagline {
+        margin-left: 0;
+      }
+
+      .cta-wrap {
+        align-items: flex-start;
+      }
+
+      .cta-actions {
+        justify-content: flex-start;
+      }
+
+      .meta-note {
+        justify-content: flex-start;
+      }
+
+      .stats-bar {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nav-links {
+        gap: 12px;
+      }
+
+      .nav-links a[href="#faq"] {
+        display: none;
+      }
+
+      .download-btn,
+      .secondary-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </span>
+          <span>FixNear</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#services">Services</a>
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+          <a href="downloads/my-app.apk" download="my-app.apk" class="nav-cta">Get APK</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="badge">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span>Android App • v1.0.0 • Direct Release</span>
+            </div>
+
+            <p class="hero-subtitle">Find. Book. Fix.</p>
+            <h1>FixNear</h1>
+
+            <p class="hero-tagline">
+              Find trusted nearby car mechanics across Islamabad &amp; Rawalpindi on a live map, compare ratings and open hours, and book repair slots in seconds.
+            </p>
+
+            <div class="cta-wrap">
+              <div class="cta-actions">
+                <!-- Swap href with an external URL (e.g., GitHub Releases) anytime if needed -->
+                <a
+                  id="apkDownloadLink"
+                  class="download-btn"
+                  href="downloads/my-app.apk"
+                  download="my-app.apk"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Download APK</span>
+                </a>
+                <a href="#features" class="secondary-btn">Explore Features</a>
+              </div>
+
+              <p class="meta-note">
+                <span>Android 6.0+</span>
+                <span class="meta-sep" aria-hidden="true">•</span>
+                <span>Direct APK installer</span>
+                <span class="meta-sep" aria-hidden="true">•</span>
+                <span>File size: 54.6 MB</span>
+              </p>
+
+              <p id="downloadToast" class="download-toast" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <!-- Visual App Preview Mockup -->
+          <div class="phone-wrap" aria-hidden="true">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="mock-header">
+                  <div>
+                    <div class="mock-greet">Hi, Driver</div>
+                    <div class="mock-sub">Islamabad &amp; Rawalpindi</div>
+                  </div>
+                  <div class="mock-gps">
+                    <span class="mock-gps-dot"></span>
+                    <span>Islamabad • GPS</span>
+                  </div>
+                </div>
+
+                <div class="mock-sos">
+                  <div>
+                    <div class="mock-sos-title">Emergency / Roadside</div>
+                    <div class="mock-sos-desc">Call nearest open mechanic now</div>
+                  </div>
+                  <span style="color:#fff;font-weight:700;font-size:0.75rem;">SOS</span>
+                </div>
+
+                <div class="mock-chips">
+                  <span class="mock-chip active">All</span>
+                  <span class="mock-chip">Oil Change</span>
+                  <span class="mock-chip">AC</span>
+                  <span class="mock-chip">Brakes</span>
+                </div>
+
+                <div class="mock-card">
+                  <div class="mock-card-top">
+                    <span class="mock-garage-name">Capital Auto Care</span>
+                    <span class="mock-open">Open</span>
+                  </div>
+                  <div class="mock-garage-meta">
+                    <span>F-7 Markaz • 4.8 ★ (142)</span>
+                    <span class="mock-dist">1.2 km</span>
+                  </div>
+                </div>
+
+                <div class="mock-card">
+                  <div class="mock-card-top">
+                    <span class="mock-garage-name">Twin City Car Clinic</span>
+                    <span class="mock-open">Open</span>
+                  </div>
+                  <div class="mock-garage-meta">
+                    <span>I-8 Markaz • 4.9 ★ (184)</span>
+                    <span class="mock-dist">2.4 km</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights / Quick Stats -->
+    <section aria-label="App highlights">
+      <div class="container">
+        <div class="stats-bar">
+          <div class="stat-card">
+            <div class="stat-value">8<span>+</span></div>
+            <div class="stat-label">Service Categories</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">14<span>-Day</span></div>
+            <div class="stat-label">Live Slot Calendar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">13</div>
+            <div class="stat-label">Offline Warning Lights</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">24/7</div>
+            <div class="stat-label">Emergency SOS Lookup</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Key Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Built for Drivers</p>
+          <h2 class="section-title">Everything you need on the road</h2>
+          <p class="section-desc">
+            Designed with a fast Flutter interface, live cloud synchronization, and OpenStreetMap navigation so you never get stranded looking for a reliable workshop.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="glass-card">
+            <div class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <h3 class="card-title">Live GPS &amp; Map Discovery</h3>
+            <p class="card-desc">
+              Switch seamlessly between List and interactive OpenStreetMap views sorted by real-time GPS distance, with Zoom, Recenter, and Fit All controls.
+            </p>
+          </article>
+
+          <article class="glass-card">
+            <div class="icon-box teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <path d="m9 16 2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="card-title">14-Day Slot Booking</h3>
+            <p class="card-desc">
+              Pick your service, reuse saved vehicle details in one tap, view real-time booked vs. open hourly slots, and confirm without phone tag.
+            </p>
+          </article>
+
+          <article class="glass-card">
+            <div class="icon-box blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+              </svg>
+            </div>
+            <h3 class="card-title">Emergency Roadside SOS</h3>
+            <p class="card-desc">
+              Broke down mid-trip? Tap the SOS banner to immediately identify the nearest open workshop and launch a phone call or map directions.
+            </p>
+          </article>
+
+          <article class="glass-card">
+            <div class="icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h3 class="card-title">Offline Warning Lights Guide</h3>
+            <p class="card-desc">
+              Search 13 dashboard symbols by severity (Critical, Caution, Info), understand what each light means, and jump directly to matching mechanics.
+            </p>
+          </article>
+
+          <article class="glass-card">
+            <div class="icon-box teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <h3 class="card-title">Live Repair Status Sync</h3>
+            <p class="card-desc">
+              Track every upcoming and past appointment in real time (Pending, Confirmed, In Progress, Completed) with one-tap rebooking and cancellation.
+            </p>
+          </article>
+
+          <article class="glass-card">
+            <div class="icon-box blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+              </svg>
+            </div>
+            <h3 class="card-title">Verified Profiles &amp; Themes</h3>
+            <p class="card-desc">
+              Check verified garage badges, price tiers, opening days, and pickup availability, and switch between System, Light, and Dark modes anytime.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services & Coverage Section -->
+    <section id="services" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">What FixNear Covers</p>
+          <h2 class="section-title">Services &amp; twin-cities coverage</h2>
+          <p class="section-desc">
+            Filter workshops by the exact maintenance your car needs across major commercial sectors of Islamabad and Rawalpindi.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="pills-panel">
+            <h3 class="card-title">Supported Auto Services</h3>
+            <p class="card-desc">
+              Tap any category on the Home screen or from the Warning Lights guide to filter nearby workshops instantly.
+            </p>
+            <div class="pills-wrap">
+              <span class="pill"><span class="pill-dot"></span>Oil Change</span>
+              <span class="pill"><span class="pill-dot"></span>Tyres &amp; Alignment</span>
+              <span class="pill"><span class="pill-dot"></span>Car AC &amp; Gas</span>
+              <span class="pill"><span class="pill-dot"></span>Brakes &amp; ABS</span>
+              <span class="pill"><span class="pill-dot"></span>Denting / Painting</span>
+              <span class="pill"><span class="pill-dot"></span>Auto Electrical</span>
+              <span class="pill"><span class="pill-dot"></span>Battery &amp; Hybrid</span>
+              <span class="pill"><span class="pill-dot"></span>Full Service &amp; OBD-II</span>
+            </div>
+          </div>
+
+          <div class="pills-panel">
+            <h3 class="card-title">Islamabad &amp; Rawalpindi Areas</h3>
+            <p class="card-desc">
+              Built-in GPS falls back smoothly to Islamabad center if location is off, keeping nearby workshops accessible everywhere.
+            </p>
+            <div class="pills-wrap">
+              <span class="pill"><span class="pill-dot teal"></span>F-7 Markaz</span>
+              <span class="pill"><span class="pill-dot teal"></span>Blue Area</span>
+              <span class="pill"><span class="pill-dot teal"></span>G-9 Markaz</span>
+              <span class="pill"><span class="pill-dot teal"></span>F-10 Markaz</span>
+              <span class="pill"><span class="pill-dot teal"></span>I-8 Markaz</span>
+              <span class="pill"><span class="pill-dot teal"></span>G-11 Markaz</span>
+              <span class="pill"><span class="pill-dot teal"></span>Satellite Town</span>
+              <span class="pill"><span class="pill-dot teal"></span>Saddar</span>
+              <span class="pill"><span class="pill-dot teal"></span>DHA Phase 2</span>
+              <span class="pill"><span class="pill-dot teal"></span>Bahria Town</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How to Install Section -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Quick Setup</p>
+          <h2 class="section-title">How to install the APK</h2>
+          <p class="section-desc">
+            Install FixNear directly on your Android phone in under a minute—no Play Store required.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="glass-card">
+            <span class="step-number">01</span>
+            <h3 class="card-title">Download APK</h3>
+            <p class="card-desc">
+              Tap the <strong>Download APK</strong> button to save the FixNear installer (54.6 MB) directly to your Android device.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <span class="step-number">02</span>
+            <h3 class="card-title">Allow Unknown Apps</h3>
+            <p class="card-desc">
+              When prompted by Android, enable <strong>Install unknown apps</strong> for your browser in device settings.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <span class="step-number">03</span>
+            <h3 class="card-title">Open &amp; Install</h3>
+            <p class="card-desc">
+              Open the downloaded APK from your notifications or Files app, tap <strong>Install</strong>, and launch FixNear.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Common Questions</p>
+          <h2 class="section-title">Frequently asked questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>Which Android devices are supported?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              FixNear runs on any smartphone or tablet running Android 6.0 (Marshmallow) or newer. Make sure you have at least 120 MB of free storage space before installing.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Why does Android ask for "Install unknown apps" permission?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              Because you are installing the direct release APK rather than downloading through Google Play, Android asks you once to allow your browser or Files app to run the installer. You can turn that permission back off right after installing.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Do I need GPS turned on to browse mechanics?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              No. Turning on GPS gives exact distance sorting from your live location, and if GPS is disabled, FixNear automatically falls back to Islamabad center so you can still search, view maps, and book appointments.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Can I use the Dashboard Warning Lights guide offline?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </summary>
+            <div class="faq-answer">
+              Yes! All 13 dashboard warning lights—including explanations, urgency levels, and recommended immediate actions—are bundled offline inside the app.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Ready to find a trusted mechanic?</h2>
+          <p>
+            Download FixNear v1.0.0 for Android now to explore nearby garages, book verified slots, and keep emergency roadside help one tap away.
+          </p>
+          <a
+            class="download-btn"
+            href="downloads/my-app.apk"
+            download="my-app.apk"
+            data-apk-trigger="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download FixNear APK (54.6 MB)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#services">Services</a>
+        <a href="#install">How to Install</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <p>&copy; <span id="year">2026</span> FixNear. All rights reserved.</p>
+      <p class="footer-note">
+        Direct Android release build (v1.0.0) — packaged for standalone installation outside Google Play.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Optional: set APK_DOWNLOAD_URL to an external release URL if hosting the APK elsewhere.
+    const APK_DOWNLOAD_URL = "downloads/my-app.apk";
+
+    const toast = document.getElementById("downloadToast");
+    const yearEl = document.getElementById("year");
+    const apkLinks = document.querySelectorAll(
+      '#apkDownloadLink, .nav-cta, a[data-apk-trigger="true"]'
+    );
+
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+
+    apkLinks.forEach((el) => {
+      if (APK_DOWNLOAD_URL) {
+        el.setAttribute("href", APK_DOWNLOAD_URL);
+      }
+      el.addEventListener("click", () => {
+        if (!toast) return;
+        toast.textContent = "Starting FixNear APK download...";
+        toast.classList.add("visible");
+        window.setTimeout(() => {
+          toast.classList.remove("visible");
+        }, 4000);
+      });
+    });
+  </script>
+</body>
+</html>
